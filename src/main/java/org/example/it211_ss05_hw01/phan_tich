@@ -1,0 +1,115 @@
+# 1. Nguyên tắc đặt URL trong REST
+
+Đúng. REST thường dùng **danh từ số nhiều** để biểu diễn tài nguyên, không dùng động từ trong URL.
+
+* Ví dụ đúng:
+
+  * `/students`
+  * `/products/1`
+
+* Ví dụ sai:
+
+  * `/getStudents`
+  * `/deleteProduct/1`
+
+---
+
+# 2. Ví dụ đúng và sai cho API quản lý sinh viên
+
+## Ví dụ đúng
+
+* `GET /students` → lấy danh sách sinh viên
+* `POST /students` → thêm sinh viên mới
+
+## Ví dụ sai
+
+* `GET /getAllStudents`
+* `POST /createStudent`
+
+---
+
+# 3. Ý nghĩa các phương thức HTTP
+
+| Method | Mục đích chính            | Có body không? (thường) |
+| ------ | ------------------------- | ----------------------- |
+| GET    | Lấy dữ liệu               | Không                   |
+| POST   | Tạo mới dữ liệu           | Có                      |
+| PUT    | Cập nhật toàn bộ dữ liệu  | Có                      |
+| PATCH  | Cập nhật một phần dữ liệu | Có                      |
+| DELETE | Xóa dữ liệu               | Thường không            |
+
+---
+
+# 4. Phân biệt PUT và PATCH
+
+Giả sử ban đầu:
+
+```json
+{ "id": 1, "name": "Bút bi", "price": 5000 }
+```
+
+## PUT
+
+Request:
+
+```http
+PUT /products/1
+```
+
+Body:
+
+```json
+{ "name": "Bút mực" }
+```
+
+Kết quả có thể thành:
+
+```json
+{ "id": 1, "name": "Bút mực", "price": null }
+```
+
+Vì PUT thường hiểu là **ghi đè toàn bộ tài nguyên**, thuộc tính không gửi lên có thể bị mất/null.
+
+---
+
+## PATCH
+
+Request:
+
+```http
+PATCH /products/1
+```
+
+Body:
+
+```json
+{ "name": "Bút mực" }
+```
+
+Kết quả:
+
+```json
+{ "id": 1, "name": "Bút mực", "price": 5000 }
+```
+
+PATCH chỉ cập nhật trường được gửi lên, các trường khác giữ nguyên.
+
+---
+
+## Sự khác biệt
+
+* **PUT**: cập nhật toàn bộ đối tượng.
+* **PATCH**: cập nhật một phần đối tượng.
+
+---
+
+# 5. HTTP Status Codes
+
+| Mã  | Ý nghĩa                                               | Tình huống ví dụ                   |
+| --- | ----------------------------------------------------- | ---------------------------------- |
+| 200 | OK – Thành công                                       | Lấy danh sách sinh viên thành công |
+| 201 | Created – Tạo mới thành công                          | Thêm sinh viên mới thành công      |
+| 204 | No Content – Thành công nhưng không có dữ liệu trả về | Xóa sinh viên thành công           |
+| 400 | Bad Request – Request không hợp lệ                    | Thiếu dữ liệu bắt buộc trong body  |
+| 404 | Not Found – Không tìm thấy tài nguyên                 | Không tồn tại sinh viên id = 10    |
+| 500 | Internal Server Error – Lỗi phía server               | Lỗi database hoặc lỗi code server  |
